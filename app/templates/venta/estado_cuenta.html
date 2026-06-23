@@ -1,0 +1,686 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Estado de Cuenta · LOTECONTROL</title>
+    <!-- ===== LIBRERÍA PARA PDF ===== -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js" integrity="sha512-GsLlZN/3F2ErC5ifS5QtgpiJtWd43JWSuIgh7mbzZ8zBps+dvLusV+eNQATqgA/HdeKFVgA5v3S/cIrLF7QnIg==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+    <style>
+        /* ===== RESET Y BASE ===== */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Roboto, Arial, sans-serif;
+            background: #f5f7fa;
+            margin: 20px auto;
+            padding: 15px;
+            max-width: 1100px;
+            color: #1e2a3a;
+            line-height: 1.5;
+        }
+
+        /* ===== CONTENEDOR PRINCIPAL ===== */
+        .documento {
+            background: #ffffff;
+            padding: 30px 35px 35px;
+            border-radius: 10px;
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.06);
+            border: 1px solid #e4e9f0;
+        }
+
+        /* ===== BOTONES DE ACCIÓN ===== */
+        .acciones-botones {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 18px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+
+        .btn-accion {
+            padding: 8px 24px;
+            font-size: 14px;
+            font-weight: 500;
+            border: none;
+            border-radius: 30px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+            font-family: inherit;
+            text-decoration: none;
+        }
+
+        .btn-accion:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.12);
+        }
+
+        .btn-accion:active {
+            transform: translateY(0);
+        }
+
+        .btn-imprimir {
+            background: #1a2a3f;
+            color: white;
+        }
+        .btn-imprimir:hover {
+            background: #0d1929;
+        }
+
+        .btn-pdf {
+            background: #c62828;
+            color: white;
+        }
+        .btn-pdf:hover {
+            background: #b71c1c;
+        }
+
+        .btn-volver {
+            background: #6b7f94;
+            color: white;
+        }
+        .btn-volver:hover {
+            background: #4a617a;
+        }
+
+        /* ===== ENCABEZADO COMPACTO ===== */
+        .encabezado {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 8px 0 12px;
+            border-bottom: 2px solid #e8edf4;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .encabezado-izq {
+            display: flex;
+            align-items: baseline;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .encabezado-izq h1 {
+            font-size: 24px;
+            font-weight: 700;
+            color: #0b1a2a;
+            letter-spacing: 0.5px;
+        }
+
+        .encabezado-izq .subtitulo {
+            font-size: 15px;
+            font-weight: 400;
+            color: #3d5368;
+        }
+
+        .encabezado-izq .separador {
+            color: #b0c0d0;
+            font-weight: 300;
+        }
+
+        .encabezado-der {
+            text-align: right;
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+        }
+
+        .codigo-documento {
+            font-size: 13px;
+            color: #2a405a;
+            background: #eef3f9;
+            padding: 4px 14px;
+            border-radius: 20px;
+            font-weight: 600;
+            letter-spacing: 0.3px;
+            display: inline-block;
+        }
+
+        .fecha-emision {
+            font-size: 13px;
+            color: #4a617a;
+        }
+
+        .fecha-emision span {
+            font-weight: 500;
+        }
+
+        /* ===== TÍTULOS DE SECCIÓN ===== */
+        .seccion-titulo {
+            font-size: 16px;
+            font-weight: 600;
+            color: #0b1a2a;
+            background: #f2f6fc;
+            padding: 6px 14px;
+            border-left: 5px solid #1e3b5c;
+            margin: 22px 0 10px 0;
+            border-radius: 0 4px 4px 0;
+        }
+
+        /* ===== BLOQUES DE DATOS ===== */
+        .bloque-datos {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 4px 28px;
+            background: #f9fbfd;
+            padding: 12px 18px;
+            border-radius: 8px;
+            margin-bottom: 4px;
+            border: 1px solid #eef2f7;
+        }
+        .bloque-datos p {
+            margin: 3px 0;
+            font-size: 14px;
+            color: #1d2c3d;
+        }
+        .bloque-datos .etiqueta {
+            font-weight: 500;
+            color: #2a4057;
+            margin-right: 3px;
+        }
+
+        .dato-resaltado {
+            background: #ffffff;
+            border-left: 4px solid #3a6b9b;
+            padding-left: 14px;
+        }
+
+        /* ===== TABLAS ===== */
+        .tabla-responsive {
+            overflow-x: auto;
+            margin-top: 6px;
+            border-radius: 8px;
+            border: 1px solid #e2e8f0;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 13.5px;
+            background: white;
+        }
+
+        th {
+            background: #e9eef4;
+            color: #1b2b3d;
+            font-weight: 600;
+            padding: 10px 8px;
+            border: 1px solid #d3dce6;
+            text-align: center;
+            font-size: 13px;
+        }
+
+        td {
+            padding: 8px 6px;
+            border: 1px solid #dce3ec;
+            text-align: center;
+        }
+
+        /* ===== ESTADOS ===== */
+        .estado-pagado {
+            background: #e1f7e3;
+            color: #0a5c1e;
+            font-weight: 500;
+            border-radius: 20px;
+            padding: 2px 12px;
+            display: inline-block;
+            font-size: 12.5px;
+        }
+        .estado-pendiente {
+            background: #fff1d6;
+            color: #a65100;
+            font-weight: 500;
+            border-radius: 20px;
+            padding: 2px 12px;
+            display: inline-block;
+            font-size: 12.5px;
+        }
+        .estado-vencido {
+            background: #ffe6e5;
+            color: #b00020;
+            font-weight: 500;
+            border-radius: 20px;
+            padding: 2px 12px;
+            display: inline-block;
+            font-size: 12.5px;
+        }
+        .estado-anulado {
+            background: #f0f0f0;
+            color: #666;
+            font-weight: 500;
+            border-radius: 20px;
+            padding: 2px 12px;
+            display: inline-block;
+            font-size: 12.5px;
+            text-decoration: line-through;
+        }
+
+        /* ===== RESUMEN ===== */
+        .resumen-grid {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px 35px;
+            background: #f2f7fd;
+            padding: 14px 22px;
+            border-radius: 10px;
+            border: 1px solid #dde5ef;
+            margin: 4px 0 8px;
+        }
+        .resumen-grid p {
+            font-size: 14.5px;
+            margin: 0;
+        }
+        .resumen-grid .valor {
+            font-weight: 600;
+            color: #0b2a44;
+        }
+
+        /* ===== FIRMAS ===== */
+        .firmas {
+            margin-top: 28px;
+            padding-top: 16px;
+            border-top: 2px dashed #d0d9e5;
+        }
+        .firma-item {
+            text-align: center;
+            padding: 6px 0;
+        }
+        .firma-linea {
+            font-weight: 400;
+            letter-spacing: 1px;
+            color: #1f344a;
+        }
+        .firma-nombre {
+            font-weight: 500;
+            color: #0b1e30;
+            margin-top: 3px;
+        }
+
+        /* ===== PIE ===== */
+        .pie-documento {
+            margin-top: 22px;
+            text-align: center;
+            font-size: 12px;
+            color: #6f7f94;
+            border-top: 1px solid #e6edf6;
+            padding-top: 14px;
+        }
+
+        /* ===== IMPRESIÓN ===== */
+        @media print {
+            body {
+                background: white;
+                margin: 10mm 14mm;
+                padding: 0;
+                max-width: 100%;
+            }
+            .documento {
+                box-shadow: none;
+                border: none;
+                padding: 0;
+                border-radius: 0;
+                background: white;
+            }
+            .acciones-botones {
+                display: none !important;
+            }
+            .encabezado {
+                border-bottom-color: #c5d0dd;
+            }
+            .bloque-datos {
+                background: #f6f9fe;
+                border: 1px solid #d6dfea;
+            }
+            th {
+                background: #e3eaf2 !important;
+                -webkit-print-color-adjust: exact;
+                print-color-adjust: exact;
+            }
+            .estado-pagado,
+            .estado-pendiente,
+            .estado-vencido,
+            .estado-anulado {
+                -webkit-print-color-adjust: exact;
+                print-color-adjust: exact;
+            }
+            .resumen-grid {
+                background: #f0f5fc;
+                border: 1px solid #d0dae8;
+                -webkit-print-color-adjust: exact;
+                print-color-adjust: exact;
+            }
+            .seccion-titulo {
+                background: #eef3f9;
+                -webkit-print-color-adjust: exact;
+                print-color-adjust: exact;
+            }
+            .codigo-documento {
+                background: #e8edf4;
+                -webkit-print-color-adjust: exact;
+                print-color-adjust: exact;
+            }
+        }
+
+        /* ===== RESPONSIVE ===== */
+        @media (max-width: 640px) {
+            body {
+                padding: 10px;
+            }
+            .documento {
+                padding: 20px 15px 25px;
+            }
+            .acciones-botones {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            .btn-accion {
+                justify-content: center;
+            }
+            .encabezado {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+            .encabezado-der {
+                text-align: left;
+                width: 100%;
+            }
+            .bloque-datos {
+                flex-direction: column;
+                gap: 2px;
+            }
+            .resumen-grid {
+                flex-direction: column;
+                gap: 6px;
+            }
+            .firmas table {
+                display: flex;
+                flex-direction: column;
+            }
+            .firmas table tr {
+                display: flex;
+                flex-direction: column;
+            }
+            .firmas table td {
+                border: none !important;
+                padding: 10px 0 !important;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ===== BOTONES DE ACCIÓN ===== -->
+    <div class="acciones-botones">
+        <a href="/dashboard" class="btn-accion btn-volver">
+            ⬅ Volver
+        </a>
+        <button class="btn-accion btn-imprimir" onclick="window.print()">
+            🖨️ Imprimir
+        </button>
+        <button class="btn-accion btn-pdf" id="btnDescargarPDF">
+            📄 Descargar PDF
+        </button>
+    </div>
+
+    <div class="documento" id="contenidoPDF">
+
+        <!-- ========================================================= -->
+        <!-- ENCABEZADO COMPACTO -->
+        <div class="encabezado">
+            <div class="encabezado-izq">
+                <h1>LOTECONTROL</h1>
+                <span class="subtitulo">Venta de Lotes</span>
+                <span class="separador">|</span>
+                <span class="subtitulo">Estado de Cuenta</span>
+            </div>
+            <div class="encabezado-der">
+                <span class="codigo-documento">
+                    DOC-{{ "{:08d}".format(venta.id_venta) }}
+                </span>
+                <span class="fecha-emision">
+                    <span>
+                        {% if venta and venta.fecha_venta %}
+                            {{ venta.fecha_venta.strftime('%d/%m/%Y') }}
+                        {% else %}
+                            {{ fecha_actual.strftime('%d/%m/%Y') }}
+                        {% endif %}
+                    </span>
+                </span>
+            </div>
+        </div>
+
+        <!-- ========================================================= -->
+        <!-- SECCIÓN 1: DATOS DEL PROPIETARIO -->
+        <h2 class="seccion-titulo">1. DATOS DEL PROPIETARIO</h2>
+        <div class="bloque-datos">
+            <p><span class="etiqueta">Nombre:</span> Juan Pérez López</p>
+            <p><span class="etiqueta">CI:</span> 1234567 LP</p>
+            <p><span class="etiqueta">Teléfono:</span> 77777777</p>
+            <p><span class="etiqueta">Dirección:</span> Zona Central · La Paz</p>
+        </div>
+
+        <!-- ========================================================= -->
+        <!-- SECCIÓN 2: DATOS DEL CLIENTE -->
+        <h2 class="seccion-titulo">2. DATOS DEL CLIENTE</h2>
+        <div class="bloque-datos">
+            <p><span class="etiqueta">Nombre:</span> {{ cliente.nombre }} {{ cliente.apellido_paterno }} {{ cliente.apellido_materno }}</p>
+            <p><span class="etiqueta">CI:</span> {{ cliente.ci }}</p>
+            <p><span class="etiqueta">Teléfono:</span> {{ cliente.telefono }}</p>
+            <p><span class="etiqueta">Correo:</span> {{ cliente.correo }}</p>
+            <p><span class="etiqueta">Dirección:</span> {{ cliente.direccion }}</p>
+            <p><span class="etiqueta">Ocupación:</span> {{ cliente.ocupacion }}</p>
+        </div>
+
+        <!-- ========================================================= -->
+        <!-- SECCIÓN 3: DATOS DEL LOTE -->
+        <h2 class="seccion-titulo">3. DATOS DEL LOTE</h2>
+        <div class="bloque-datos">
+            <p><span class="etiqueta">Manzano:</span> {{ lote.manzano }}</p>
+            <p><span class="etiqueta">Lote:</span> {{ lote.numero_lote }}</p>
+            <p><span class="etiqueta">Superficie:</span> {{ "%.2f"|format(lote.superficie) }} m²</p>
+        </div>
+
+        <!-- ========================================================= -->
+        <!-- SECCIÓN 4: DATOS DE LA VENTA -->
+        <h2 class="seccion-titulo">4. DATOS DE LA VENTA</h2>
+        <div class="bloque-datos">
+            <p><span class="etiqueta">Estado:</span> <strong>{{ venta.estado }}</strong></p>
+            <p><span class="etiqueta">Venta N°:</span> V-{{ "%05d"|format(venta.id_venta) }}</p>
+            <p><span class="etiqueta">Lote:</span> MZA {{ lote.manzano }} · LT {{ lote.numero_lote }}</p>
+            <p><span class="etiqueta">Código:</span> LOT-{{ lote.numero_lote.replace('LOTE ','') }}-MZA-{{ lote.manzano }}</p>
+        </div>
+
+        <div class="bloque-datos dato-resaltado">
+            <p><span class="etiqueta">Precio acordado:</span> Bs. {{ "{:,.0f}".format(venta.precio_acordado).replace(",", ".") }}</p>
+            <p><span class="etiqueta">Equivalente $us:</span> $us {{ "{:,.0f}".format(venta.precio_acordado / tipo_cambio).replace(",", ".") }}</p>
+            <p><span class="etiqueta">Cuota inicial:</span> Bs. {{ "{:,.0f}".format(venta.cuota_inicial).replace(",", ".") }}</p>
+            <p><span class="etiqueta">Saldo pendiente:</span> Bs. {{ "{:,.0f}".format(venta.saldo_pendiente).replace(",", ".") }}</p>
+        </div>
+
+        <!-- ========================================================= -->
+        <!-- SECCIÓN 5: CONTROL DE CUOTAS -->
+        <h2 class="seccion-titulo">5. CONTROL DE CUOTAS</h2>
+        <div class="tabla-responsive">
+            <table>
+                <thead>
+                    <tr>
+                        <th>N°</th>
+                        <th>Vencimiento</th>
+                        <th>Monto</th>
+                        <th>Pagado</th>
+                        <th>Saldo</th>
+                        <th>Estado</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for cuota in cuotas %}
+                    <tr>
+                        <td>{{ cuota.numero_cuota }}</td>
+                        <td>{{ cuota.fecha_vencimiento.strftime('%d/%m/%Y') }}</td>
+                        <td>Bs. {{ "{:,.0f}".format(cuota.monto).replace(",", ".") }}</td>
+                        <td>Bs. {{ "{:,.0f}".format(cuota.monto_pagado).replace(",", ".") }}</td>
+                        <td>Bs. {{ "{:,.0f}".format(cuota.saldo_cuota).replace(",", ".") }}</td>
+                        <td>
+                            {% if cuota.estado == 'Pagado' or cuota.estado == 'Pagada' %}
+                                <span class="estado-pagado">✔ Pagado</span>
+                            {% elif cuota.estado == 'Pendiente' %}
+                                <span class="estado-pendiente"> Pendiente</span>
+                            {% elif cuota.estado == 'Vencido' or cuota.estado == 'Vencida' %}
+                                <span class="estado-vencido">Vencido</span>
+                            {% elif cuota.estado == 'Anulado' or cuota.estado == 'Anulada' %}
+                                <span class="estado-anulado">Anulado</span>
+                            {% else %}
+                                <span class="estado-pendiente">{{ cuota.estado }}</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <!-- ========================================================= -->
+        <!-- SECCIÓN 6: HISTORIAL DE PAGOS -->
+        <h2 class="seccion-titulo">6. HISTORIAL DE PAGOS</h2>
+        <div class="tabla-responsive">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Código</th>
+                        <th>Fecha</th>
+                        <th>Monto</th>
+                        <th>Método</th>
+                        <th>Estado</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for pago in pagos %}
+                    <tr>
+                        <td>
+                            {% if pago.codigo_comprobante %}
+                                {{ pago.codigo_comprobante }}
+                            {% else %}
+                                PG-{{ "%05d"|format(pago.id_pago) }}
+                            {% endif %}
+                        </td>
+                        <td>{{ pago.fecha_pago.strftime('%d/%m/%Y') }}</td>
+                        <td>Bs. {{ "{:,.0f}".format(pago.monto).replace(",", ".") }}</td>
+                        <td>{{ pago.metodo_pago }}</td>
+                        <td>
+                            {% if pago.estado == 'Activo' or pago.estado == 'Confirmado' %}
+                                <span class="estado-pagado">✔ Pagado</span>
+                            {% elif pago.estado == 'Anulado' %}
+                                <span class="estado-anulado">Anulado</span>
+                            {% elif pago.estado == 'Pendiente' %}
+                                <span class="estado-pendiente">Pendiente</span>
+                            {% else %}
+                                <span class="estado-pendiente">{{ pago.estado }}</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <!-- ========================================================= -->
+        <!-- SECCIÓN 7: RESUMEN DE PAGOS -->
+        <h2 class="seccion-titulo">7. RESUMEN DE PAGOS</h2>
+        <div class="resumen-grid">
+            <p><span class="etiqueta">Precio Total:</span> <span class="valor">Bs. {{ "{:,.0f}".format(venta.precio_acordado).replace(",", ".") }}</span></p>
+            <p><span class="etiqueta">Total Pagado:</span> <span class="valor">Bs. {{ "{:,.0f}".format(venta.precio_acordado - venta.saldo_pendiente).replace(",", ".") }}</span></p>
+            <p><span class="etiqueta">Saldo Pendiente:</span> <span class="valor">Bs. {{ "{:,.0f}".format(venta.saldo_pendiente).replace(",", ".") }}</span></p>
+            <p><span class="etiqueta">Cuotas:</span> <span class="valor">{{ venta.cantidad_cuotas }}</span></p>
+            <p><span class="etiqueta">Estado:</span> <span class="valor">{{ venta.estado }}</span></p>
+        </div>
+
+        <!-- ========================================================= -->
+        <!-- SECCIÓN 8: FIRMAS -->
+        <div class="firmas">
+            <h2 class="seccion-titulo" style="margin-top: 0;">8. FIRMAS</h2>
+            <br>
+            <table style="width:100%; border:none; background:transparent;">
+                <tr>
+                    <td style="border:none; text-align:center; padding:8px 15px;">
+                        <div class="firma-item">
+                            <div class="firma-linea">_________________________</div>
+                            <div class="firma-nombre">Firma del Cliente</div>
+                            <div style="font-weight:400; color:#1d3349; font-size:14px;">{{ cliente.nombre }}</div>
+                        </div>
+                    </td>
+                    <td style="border:none; text-align:center; padding:8px 15px;">
+                        <div class="firma-item">
+                            <div class="firma-linea">_________________________</div>
+                            <div class="firma-nombre">Firma del Responsable</div>
+                            <div style="font-weight:400; color:#1d3349; font-size:14px;">Juan Pérez López</div>
+                        </div>
+                    </td>
+                </tr>
+            </table>
+        </div>
+
+        <!-- ========================================================= -->
+        <!-- PIE DE DOCUMENTO -->
+        <div class="pie-documento">
+            Documento generado por LOTECONTROL · Sistema de Gestión de Lotes
+        </div>
+
+    </div> <!-- fin .documento -->
+
+    <!-- ===== SCRIPT PARA DESCARGA DE PDF ===== -->
+    <script>
+        document.getElementById('btnDescargarPDF').addEventListener('click', function() {
+            const elemento = document.getElementById('contenidoPDF');
+
+            // Mostrar indicador de carga
+            this.textContent = '⏳ Generando PDF...';
+            this.disabled = true;
+
+            const opciones = {
+                margin:        [10, 10, 10, 10],
+                filename:      'Estado_Cuenta_LOTECONTROL.pdf',
+                image:         { type: 'jpeg', quality: 0.98 },
+                html2canvas:   {
+                    scale: 2,
+                    useCORS: true,
+                    letterRendering: true,
+                    scrollY: 0,
+                    windowHeight: elemento.scrollHeight
+                },
+                jsPDF:         {
+                    unit: 'mm',
+                    format: 'a4',
+                    orientation: 'portrait'
+                },
+                pagebreak:     { mode: ['avoid-all', 'css', 'legacy'] }
+            };
+
+            html2pdf()
+                .set(opciones)
+                .from(elemento)
+                .save()
+                .then(function() {
+                    document.getElementById('btnDescargarPDF').textContent = '📄 Descargar PDF';
+                    document.getElementById('btnDescargarPDF').disabled = false;
+                })
+                .catch(function(error) {
+                    console.error('Error al generar PDF:', error);
+                    document.getElementById('btnDescargarPDF').textContent = '📄 Descargar PDF';
+                    document.getElementById('btnDescargarPDF').disabled = false;
+                    alert('Ocurrió un error al generar el PDF. Por favor, intenta de nuevo.');
+                });
+        });
+    </script>
+
+</body>
+</html>

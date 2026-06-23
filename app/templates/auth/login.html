@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Iniciar Sesión · LOTECONTROL</title>
+    <style>
+        /* ===== RESET Y BASE ===== */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: linear-gradient(135deg, #0f1a2e 0%, #1a2f4a 50%, #0f1a2e 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin: 0;
+            padding: 20px;
+        }
+
+        /* ===== CONTENEDOR DEL LOGIN ===== */
+        .login-container {
+            background: #ffffff;
+            border-radius: 20px;
+            padding: 50px 45px 45px;
+            max-width: 420px;
+            width: 100%;
+            box-shadow: 0 25px 80px rgba(0, 0, 0, 0.5), 0 0 0 1px rgba(255, 255, 255, 0.05);
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* ===== DECORACIÓN SUPERIOR ===== */
+        .login-container::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 5px;
+            background: linear-gradient(90deg, #2d6a9f, #4a90d9, #2d6a9f);
+            background-size: 200% 100%;
+            animation: shimmer 3s ease-in-out infinite;
+        }
+
+        @keyframes shimmer {
+            0%, 100% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+        }
+
+        /* ===== LOGO / ENCABEZADO ===== */
+        .login-header {
+            text-align: center;
+            margin-bottom: 35px;
+        }
+
+        .login-header .logo-icon {
+            font-size: 48px;
+            display: block;
+            margin-bottom: 8px;
+        }
+
+        .login-header h1 {
+            font-size: 28px;
+            font-weight: 700;
+            color: #0b1a2a;
+            letter-spacing: 1px;
+        }
+
+        .login-header h1 span {
+            color: #2d6a9f;
+        }
+
+        .login-header .subtitulo {
+            font-size: 14px;
+            color: #6b7f94;
+            margin-top: 4px;
+            font-weight: 400;
+            letter-spacing: 0.5px;
+        }
+
+        .login-header .separador {
+            width: 50px;
+            height: 3px;
+            background: linear-gradient(90deg, #2d6a9f, #4a90d9);
+            margin: 12px auto 0;
+            border-radius: 3px;
+        }
+
+        /* ===== FORMULARIO ===== */
+        .formulario {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .campo {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .campo label {
+            font-size: 13px;
+            font-weight: 600;
+            color: #1f3347;
+            letter-spacing: 0.3px;
+            text-transform: uppercase;
+            font-size: 11px;
+            letter-spacing: 0.8px;
+        }
+
+        .campo label .icono {
+            margin-right: 6px;
+        }
+
+        .campo input {
+            padding: 12px 16px;
+            border: 2px solid #e2e8f0;
+            border-radius: 10px;
+            font-size: 15px;
+            font-family: inherit;
+            color: #1a2a3f;
+            background: #f8fafc;
+            transition: all 0.3s ease;
+            outline: none;
+        }
+
+        .campo input:focus {
+            border-color: #2d6a9f;
+            background: #ffffff;
+            box-shadow: 0 0 0 4px rgba(45, 106, 159, 0.1);
+        }
+
+        .campo input::placeholder {
+            color: #a0b4c8;
+            font-size: 14px;
+        }
+
+        /* ===== BOTÓN ===== */
+        .btn-ingresar {
+            margin-top: 8px;
+            padding: 14px 28px;
+            background: linear-gradient(135deg, #1e3b5c, #2d6a9f);
+            color: #ffffff;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: 600;
+            font-family: inherit;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            letter-spacing: 0.5px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn-ingresar:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(45, 106, 159, 0.35);
+            background: linear-gradient(135deg, #16304a, #1e3b5c);
+        }
+
+        .btn-ingresar:active {
+            transform: translateY(0px);
+            box-shadow: 0 4px 12px rgba(45, 106, 159, 0.25);
+        }
+
+        .btn-ingresar::after {
+            content: '→';
+            margin-left: 10px;
+            transition: transform 0.3s ease;
+            display: inline-block;
+        }
+
+        .btn-ingresar:hover::after {
+            transform: translateX(6px);
+        }
+
+        /* ===== PIE DE PÁGINA ===== */
+        .login-footer {
+            text-align: center;
+            margin-top: 28px;
+            font-size: 12px;
+            color: #8a9db0;
+            border-top: 1px solid #eef2f7;
+            padding-top: 20px;
+        }
+
+        .login-footer .version {
+            font-weight: 500;
+            color: #6b7f94;
+        }
+
+        .login-footer .empresa {
+            color: #2d6a9f;
+            font-weight: 600;
+        }
+
+        /* ===== MENSAJE DE ERROR (opcional) ===== */
+        .mensaje-error {
+            background: #fee9e7;
+            border-left: 4px solid #d32f2f;
+            padding: 10px 14px;
+            border-radius: 8px;
+            font-size: 13px;
+            color: #b71c1c;
+            margin-bottom: 6px;
+            display: none;
+        }
+
+        .mensaje-error.visible {
+            display: block;
+        }
+
+        /* ===== RESPONSIVE ===== */
+        @media (max-width: 480px) {
+            .login-container {
+                padding: 35px 25px 30px;
+                border-radius: 14px;
+            }
+
+            .login-header h1 {
+                font-size: 24px;
+            }
+
+            .campo input {
+                padding: 10px 14px;
+                font-size: 14px;
+            }
+
+            .btn-ingresar {
+                padding: 12px 24px;
+                font-size: 15px;
+            }
+        }
+
+        /* ===== ANIMACIÓN DE ENTRADA ===== */
+        .login-container {
+            animation: fadeInUp 0.6s ease-out;
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="login-container">
+
+        <!-- ===== ENCABEZADO ===== -->
+        <div class="login-header">
+            <span class="logo-icon">🏢</span>
+            <h1>LOTE<span>CONTROL</span></h1>
+            <p class="subtitulo">Sistema de Gestión de Lotes y Terrenos</p>
+            <div class="separador"></div>
+        </div>
+
+        <!-- ===== FORMULARIO ===== -->
+        <!-- ⚠️ IMPORTANTE: La lógica NO se ha modificado, solo el diseño -->
+        <form method="POST" class="formulario">
+
+            <!-- Campo: Usuario -->
+            <div class="campo">
+                <label for="usuario">
+                    <span class="icono">👤</span> Usuario
+                </label>
+                <input 
+                    type="text" 
+                    name="usuario" 
+                    id="usuario" 
+                    placeholder="Ingresa tu usuario" 
+                    required
+                    autocomplete="username"
+                >
+            </div>
+
+            <!-- Campo: Contraseña -->
+            <div class="campo">
+                <label for="password">
+                    <span class="icono">🔒</span> Contraseña
+                </label>
+                <input 
+                    type="password" 
+                    name="password" 
+                    id="password" 
+                    placeholder="Ingresa tu contraseña" 
+                    required
+                    autocomplete="current-password"
+                >
+            </div>
+
+            <!-- Botón Ingresar -->
+            <button type="submit" class="btn-ingresar">
+                Iniciar Sesión
+            </button>
+
+        </form>
+
+        <!-- ===== PIE DE PÁGINA ===== -->
+        <div class="login-footer">
+            <span class="version">v2.0</span> · 
+            <span class="empresa">LOTECONTROL</span> · 
+            <span>Todos los derechos reservados</span>
+        </div>
+
+    </div>
+
+</body>
+</html>

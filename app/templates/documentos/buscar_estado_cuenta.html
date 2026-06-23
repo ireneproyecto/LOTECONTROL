@@ -1,0 +1,530 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Buscar Estado de Cuenta · LOTECONTROL</title>
+    <style>
+        /* ===== RESET Y BASE ===== */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: linear-gradient(135deg, #f0f4f8 0%, #dce4ec 100%);
+            min-height: 100vh;
+            padding: 30px 20px;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+        }
+
+        .container {
+            background: #ffffff;
+            border-radius: 20px;
+            padding: 40px 45px 45px;
+            max-width: 850px;
+            width: 100%;
+            box-shadow: 0 20px 60px rgba(0, 20, 40, 0.12);
+            position: relative;
+            overflow: hidden;
+            animation: fadeInUp 0.5s ease-out;
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* ===== DECORACIÓN SUPERIOR ===== */
+        .container::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 5px;
+            background: linear-gradient(90deg, #1e3b5c, #4a90d9, #1e3b5c);
+            background-size: 200% 100%;
+            animation: shimmer 3s ease-in-out infinite;
+        }
+
+        @keyframes shimmer {
+            0%, 100% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+        }
+
+        /* ===== BOTÓN VOLVER ===== */
+        .btn-volver {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 20px;
+            background: #6b7f94;
+            color: #ffffff;
+            border: none;
+            border-radius: 30px;
+            font-size: 14px;
+            font-weight: 500;
+            font-family: inherit;
+            cursor: pointer;
+            text-decoration: none;
+            transition: all 0.3s ease;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+        }
+
+        .btn-volver:hover {
+            transform: translateY(-2px);
+            background: #4a617a;
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.12);
+        }
+
+        .btn-volver:active {
+            transform: translateY(0);
+        }
+
+        /* ===== ENCABEZADO ===== */
+        .header {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            margin-bottom: 25px;
+            padding-bottom: 18px;
+            border-bottom: 2px solid #eef2f7;
+        }
+
+        .header .icono {
+            font-size: 32px;
+        }
+
+        .header h1 {
+            font-size: 26px;
+            font-weight: 700;
+            color: #0b1a2a;
+        }
+
+        .header h1 span {
+            color: #2d6a9f;
+        }
+
+        .header .subtitulo {
+            font-size: 13px;
+            color: #6b7f94;
+            margin-top: 2px;
+        }
+
+        /* ===== BUSCADOR ===== */
+        .buscador {
+            background: #f2f6fc;
+            padding: 20px 24px;
+            border-radius: 12px;
+            border: 1px solid #e2e8f0;
+            margin-bottom: 25px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+
+        .buscador input {
+            flex: 1;
+            min-width: 200px;
+            padding: 10px 16px;
+            border: 2px solid #dce3ec;
+            border-radius: 10px;
+            font-size: 14px;
+            font-family: inherit;
+            color: #1a2a3f;
+            background: #ffffff;
+            transition: all 0.3s ease;
+            outline: none;
+        }
+
+        .buscador input:focus {
+            border-color: #2d6a9f;
+            box-shadow: 0 0 0 4px rgba(45, 106, 159, 0.08);
+        }
+
+        .buscador input::placeholder {
+            color: #a0b4c8;
+        }
+
+        .btn-buscar {
+            padding: 10px 28px;
+            background: linear-gradient(135deg, #1e3b5c, #2d6a9f);
+            color: #ffffff;
+            border: none;
+            border-radius: 10px;
+            font-size: 14px;
+            font-weight: 600;
+            font-family: inherit;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-buscar:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(45, 106, 159, 0.30);
+            background: linear-gradient(135deg, #16304a, #1e3b5c);
+        }
+
+        /* ===== CLIENTE ENCONTRADO ===== */
+        .cliente-info {
+            background: #f8fafc;
+            padding: 18px 22px;
+            border-radius: 12px;
+            border: 1px solid #e2e8f0;
+            margin-bottom: 25px;
+        }
+
+        .cliente-info .titulo-cliente {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 18px;
+            font-weight: 600;
+            color: #0b1a2a;
+        }
+
+        .cliente-info .titulo-cliente .icono {
+            font-size: 24px;
+        }
+
+        .cliente-info .titulo-cliente .nombre {
+            color: #2d6a9f;
+        }
+
+        .cliente-info .detalles {
+            margin-top: 6px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px 24px;
+            font-size: 14px;
+            color: #3d5368;
+        }
+
+        .cliente-info .detalles .etiqueta {
+            font-weight: 500;
+            color: #1f3347;
+        }
+
+        /* ===== LISTA DE VENTAS ===== */
+        .ventas-section {
+            margin-top: 6px;
+        }
+
+        .ventas-section .titulo-ventas {
+            font-size: 16px;
+            font-weight: 600;
+            color: #0b1a2a;
+            margin-bottom: 14px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .ventas-section .titulo-ventas .badge {
+            background: #2d6a9f;
+            color: #ffffff;
+            font-size: 12px;
+            padding: 2px 12px;
+            border-radius: 20px;
+            font-weight: 500;
+        }
+
+        /* ===== TARJETAS DE VENTAS ===== */
+        .venta-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 14px 20px;
+            background: #f9fbfd;
+            border: 1px solid #eef2f7;
+            border-radius: 10px;
+            margin-bottom: 10px;
+            transition: all 0.3s ease;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .venta-item:hover {
+            background: #f2f6fc;
+            border-color: #dce3ec;
+            transform: translateX(4px);
+        }
+
+        .venta-item .venta-info {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .venta-item .venta-info .codigo {
+            font-weight: 700;
+            font-size: 15px;
+            color: #0b1a2a;
+        }
+
+        .venta-item .venta-info .codigo span {
+            color: #2d6a9f;
+        }
+
+        .venta-item .venta-info .estado-venta {
+            font-size: 12px;
+            font-weight: 500;
+            padding: 3px 14px;
+            border-radius: 20px;
+            display: inline-block;
+        }
+
+        .estado-activo {
+            background: #e1f7e3;
+            color: #0a5c1e;
+        }
+
+        .estado-pendiente {
+            background: #fff1d6;
+            color: #a65100;
+        }
+
+        .estado-finalizado {
+            background: #e3f0ff;
+            color: #0a4a7a;
+        }
+
+        .estado-cancelado {
+            background: #fee9e7;
+            color: #b71c1c;
+        }
+
+        .btn-ver {
+            background: linear-gradient(135deg, #1e3b5c, #2d6a9f);
+            color: #ffffff;
+            padding: 7px 20px;
+            border: none;
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: 600;
+            font-family: inherit;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            transition: all 0.3s ease;
+        }
+
+        .btn-ver:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(45, 106, 159, 0.30);
+            background: linear-gradient(135deg, #16304a, #1e3b5c);
+        }
+
+        /* ===== SIN RESULTADOS ===== */
+        .sin-resultados {
+            text-align: center;
+            padding: 50px 20px;
+            color: #8a9db0;
+        }
+
+        .sin-resultados .icono-grande {
+            font-size: 48px;
+            display: block;
+            margin-bottom: 12px;
+        }
+
+        .sin-resultados .texto-principal {
+            font-size: 18px;
+            font-weight: 600;
+            color: #1a2a3f;
+        }
+
+        .sin-resultados .texto-secundario {
+            font-size: 14px;
+            margin-top: 4px;
+        }
+
+        /* ===== RESPONSIVE ===== */
+        @media (max-width: 640px) {
+            .container {
+                padding: 25px 20px 30px;
+            }
+
+            .header h1 {
+                font-size: 22px;
+            }
+
+            .buscador {
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            .buscador input {
+                min-width: auto;
+            }
+
+            .btn-buscar {
+                justify-content: center;
+            }
+
+            .btn-volver {
+                width: 100%;
+                justify-content: center;
+            }
+
+            .venta-item {
+                flex-direction: column;
+                align-items: stretch;
+                text-align: center;
+            }
+
+            .venta-item .venta-info {
+                justify-content: center;
+            }
+
+            .btn-ver {
+                justify-content: center;
+            }
+
+            .cliente-info .titulo-cliente {
+                font-size: 16px;
+                flex-wrap: wrap;
+            }
+
+            .cliente-info .detalles {
+                flex-direction: column;
+                gap: 4px;
+            }
+        }
+
+        /* ===== SCROLLBAR ===== */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f0f4f8;
+            border-radius: 10px;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #c5d0dd;
+            border-radius: 10px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #a0b4c8;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+
+        <!-- ===== BOTÓN VOLVER ===== -->
+        <a href="/documento" class="btn-volver">
+            ⬅ Volver
+        </a>
+
+        <!-- ===== ENCABEZADO ===== -->
+        <div class="header">
+            <span class="icono">📄</span>
+            <div>
+                <h1>Estado de <span>Cuenta</span></h1>
+                <div class="subtitulo">Busca y consulta el estado de cuenta de tus clientes</div>
+            </div>
+        </div>
+
+        <!-- ===== BUSCADOR ===== -->
+        <!-- ⚠️ LOGICA ORIGINAL SIN MODIFICAR -->
+        <form method="POST" class="buscador">
+            <input
+                type="text"
+                name="buscar"
+                placeholder="🔍 Nombre o CI"
+                value="{{ request.form.get('buscar', '') }}"
+            >
+            <button type="submit" class="btn-buscar">
+                🔍 Buscar
+            </button>
+        </form>
+
+        <!-- ===== RESULTADOS ===== -->
+        {% if cliente %}
+
+        <!-- ===== CLIENTE ENCONTRADO ===== -->
+        <div class="cliente-info">
+            <div class="titulo-cliente">
+                <span class="icono">👤</span>
+                Cliente:
+                <span class="nombre">
+                    {{ cliente.nombre }}
+                    {{ cliente.apellido_paterno }}
+                </span>
+            </div>
+            <div class="detalles">
+                <span><span class="etiqueta">CI:</span> {{ cliente.ci }}</span>
+                <span><span class="etiqueta">Teléfono:</span> {{ cliente.telefono }}</span>
+                <span><span class="etiqueta">Correo:</span> {{ cliente.correo }}</span>
+            </div>
+        </div>
+
+        <!-- ===== LISTA DE VENTAS ===== -->
+        <div class="ventas-section">
+            <div class="titulo-ventas">
+                📊 Ventas del Cliente
+                <span class="badge">{{ ventas|length }}</span>
+            </div>
+
+            {% for venta in ventas %}
+            <div class="venta-item">
+                <div class="venta-info">
+                    <span class="codigo">
+                        Venta: <span>V-{{ "%05d"|format(venta.id_venta) }}</span>
+                    </span>
+                    <span class="estado-venta
+                        {% if venta.estado == 'Activo' %}estado-activo
+                        {% elif venta.estado == 'Finalizado' %}estado-finalizado
+                        {% elif venta.estado == 'Cancelado' %}estado-cancelado
+                        {% else %}estado-pendiente{% endif %}
+                    ">
+                        {% if venta.estado == 'Activo' %}✔ Activo
+                        {% elif venta.estado == 'Finalizado' %}✅ Finalizado
+                        {% elif venta.estado == 'Cancelado' %}✖ Cancelado
+                        {% else %}⏳ {{ venta.estado }}{% endif %}
+                    </span>
+                    <span style="font-size:13px; color:#6b7f94;">
+                        Saldo: Bs. {{ "{:,.0f}".format(venta.saldo_pendiente).replace(",", ".") }}
+                    </span>
+                </div>
+                <a href="/ventas/estado-cuenta/{{ venta.id_venta }}" class="btn-ver">
+                    👁️ Ver Estado
+                </a>
+            </div>
+            {% endfor %}
+        </div>
+
+        {% else %}
+        <!-- ===== MENSAJE CUANDO NO HAY CLIENTE ===== -->
+        <div class="sin-resultados">
+            <span class="icono-grande">🔍</span>
+            <p class="texto-principal">Buscar cliente</p>
+            <p class="texto-secundario">Ingresa el nombre o CI para buscar sus ventas</p>
+        </div>
+        {% endif %}
+
+    </div>
+
+</body>
+</html>

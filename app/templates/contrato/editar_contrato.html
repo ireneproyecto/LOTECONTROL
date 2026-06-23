@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Editar Contrato</title>
+</head>
+<body>
+
+<h1>Editar Contrato</h1>
+
+<form method="POST">
+
+    <p>
+        Número:
+        {{ contrato.numero_contrato }}
+    </p>
+
+    <label>Estado:</label>
+
+    <select name="estado">
+
+        <option value="Vigente"
+        {% if contrato.estado == 'Vigente' %}
+        selected
+        {% endif %}>
+            Vigente
+        </option>
+
+        <option value="Anulado"
+        {% if contrato.estado == 'Anulado' %}
+        selected
+        {% endif %}>
+            Anulado
+        </option>
+
+    </select>
+
+    <br><br>
+
+    <button type="submit">
+        Guardar Cambios
+    </button>
+
+</form>
+
+</body>
+</html>

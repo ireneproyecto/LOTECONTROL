@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lista de Clientes · LOTECONTROL</title>
+    <style>
+        /* ===== RESET Y BASE ===== */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: linear-gradient(135deg, #f0f4f8 0%, #dce4ec 100%);
+            min-height: 100vh;
+            padding: 30px 20px;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+        }
+
+        .container {
+            background: #ffffff;
+            border-radius: 20px;
+            padding: 40px 45px 45px;
+            max-width: 1100px;
+            width: 100%;
+            box-shadow: 0 20px 60px rgba(0, 20, 40, 0.12);
+            position: relative;
+            overflow: hidden;
+            animation: fadeInUp 0.5s ease-out;
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* ===== DECORACIÓN SUPERIOR ===== */
+        .container::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 5px;
+            background: linear-gradient(90deg, #1e3b5c, #4a90d9, #1e3b5c);
+            background-size: 200% 100%;
+            animation: shimmer 3s ease-in-out infinite;
+        }
+
+        @keyframes shimmer {
+            0%, 100% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+        }
+
+        /* ===== BOTÓN VOLVER ===== */
+        .btn-volver {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 20px;
+            background: #6b7f94;
+            color: #ffffff;
+            border: none;
+            border-radius: 30px;
+            font-size: 14px;
+            font-weight: 500;
+            font-family: inherit;
+            cursor: pointer;
+            text-decoration: none;
+            transition: all 0.3s ease;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+        }
+
+        .btn-volver:hover {
+            transform: translateY(-2px);
+            background: #4a617a;
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.12);
+        }
+
+        .btn-volver:active {
+            transform: translateY(0);
+        }
+
+        /* ===== ENCABEZADO ===== */
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+            padding-bottom: 18px;
+            border-bottom: 2px solid #eef2f7;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .header-left .icono {
+            font-size: 32px;
+        }
+
+        .header-left h1 {
+            font-size: 26px;
+            font-weight: 700;
+            color: #0b1a2a;
+        }
+
+        .header-left h1 span {
+            color: #2d6a9f;
+        }
+
+        .header-left .subtitulo {
+            font-size: 13px;
+            color: #6b7f94;
+            margin-top: 2px;
+        }
+
+        .btn-nuevo {
+            background: linear-gradient(135deg, #1e3b5c, #2d6a9f);
+            color: #ffffff;
+            padding: 11px 24px;
+            border: none;
+            border-radius: 10px;
+            font-size: 14px;
+            font-weight: 600;
+            font-family: inherit;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.3s ease;
+        }
+
+        .btn-nuevo:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(45, 106, 159, 0.30);
+            background: linear-gradient(135deg, #16304a, #1e3b5c);
+        }
+
+        /* ===== CONTADOR ===== */
+        .contador {
+            font-size: 14px;
+            color: #6b7f94;
+            margin-bottom: 16px;
+        }
+
+        .contador strong {
+            color: #0b1a2a;
+        }
+
+        /* ===== TABLA ===== */
+        .tabla-responsive {
+            overflow-x: auto;
+            border-radius: 12px;
+            border: 1px solid #eef2f7;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 14px;
+            background: white;
+        }
+
+        th {
+            background: #f2f6fc;
+            color: #1b2b3d;
+            font-weight: 600;
+            padding: 14px 12px;
+            text-align: left;
+            border-bottom: 2px solid #dce3ec;
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        td {
+            padding: 12px 12px;
+            border-bottom: 1px solid #eef2f7;
+            color: #1a2a3f;
+        }
+
+        tr:hover {
+            background: #f8fafc;
+        }
+
+        tr:last-child td {
+            border-bottom: none;
+        }
+
+        /* ===== ESTADOS ===== */
+        .estado-activo {
+            background: #e1f7e3;
+            color: #0a5c1e;
+            padding: 4px 14px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 500;
+            display: inline-block;
+        }
+
+        .estado-inactivo {
+            background: #fee9e7;
+            color: #b71c1c;
+            padding: 4px 14px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 500;
+            display: inline-block;
+        }
+
+        /* ===== ACCIONES ===== */
+        .acciones {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .btn-editar {
+            background: #eef3f9;
+            color: #1e3b5c;
+            padding: 5px 14px;
+            border-radius: 6px;
+            text-decoration: none;
+            font-size: 13px;
+            font-weight: 500;
+            transition: all 0.2s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .btn-editar:hover {
+            background: #dce6f0;
+            transform: translateY(-1px);
+        }
+
+        .btn-desactivar {
+            background: #fee9e7;
+            color: #b71c1c;
+            padding: 5px 14px;
+            border-radius: 6px;
+            text-decoration: none;
+            font-size: 13px;
+            font-weight: 500;
+            transition: all 0.2s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .btn-desactivar:hover {
+            background: #fdd5d1;
+            transform: translateY(-1px);
+        }
+
+        /* ===== SIN REGISTROS ===== */
+        .sin-registros {
+            text-align: center;
+            padding: 40px 20px;
+            color: #8a9db0;
+        }
+
+        .sin-registros .icono-grande {
+            font-size: 48px;
+            display: block;
+            margin-bottom: 12px;
+        }
+
+        /* ===== RESPONSIVE ===== */
+        @media (max-width: 768px) {
+            .container {
+                padding: 25px 20px 30px;
+            }
+
+            .header {
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            .header-left h1 {
+                font-size: 22px;
+            }
+
+            .btn-nuevo {
+                justify-content: center;
+            }
+
+            .btn-volver {
+                width: 100%;
+                justify-content: center;
+            }
+
+            th, td {
+                padding: 10px 8px;
+                font-size: 13px;
+            }
+
+            .acciones {
+                flex-direction: column;
+                gap: 4px;
+            }
+
+            .btn-editar, .btn-desactivar {
+                justify-content: center;
+            }
+        }
+
+        /* ===== SCROLLBAR ===== */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f0f4f8;
+            border-radius: 10px;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #c5d0dd;
+            border-radius: 10px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #a0b4c8;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+
+        <!-- ===== BOTÓN VOLVER ===== -->
+        <a href="/dashboard" class="btn-volver">
+            ⬅ Volver
+        </a>
+
+        <!-- ===== ENCABEZADO ===== -->
+        <div class="header">
+            <div class="header-left">
+                <span class="icono"></span>
+                <div>
+                    <h1>Lista de <span>Clientes</span></h1>
+                    <div class="subtitulo">Gestión de clientes registrados en el sistema</div>
+                </div>
+            </div>
+            <a href="/clientes/registrar" class="btn-nuevo">
+                ➕ Nuevo Cliente
+            </a>
+        </div>
+
+        <!-- ===== CONTADOR ===== -->
+        <div class="contador">
+            Total: <strong>{{ clientes|length }}</strong> clientes registrados
+        </div>
+
+        <!-- ===== TABLA ===== -->
+        {% if clientes %}
+        <div class="tabla-responsive">
+            <table>
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Nombre</th>
+                        <th>CI</th>
+                        <th>Teléfono</th>
+                        <th>Estado</th>
+                        <th>Acciones</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for cliente in clientes %}
+                    <tr>
+                        <td><strong>#{{ cliente.id_cliente }}</strong></td>
+                        <td>
+                            {{ cliente.nombre }}
+                            {{ cliente.apellido_paterno }}
+                        </td>
+                        <td>{{ cliente.ci }}</td>
+                        <td>{{ cliente.telefono }}</td>
+                        <td>
+                            {% if cliente.estado == 'Activo' %}
+                                <span class="estado-activo">✔ Activo</span>
+                            {% else %}
+                                <span class="estado-inactivo">✖ Inactivo</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <div class="acciones">
+                                <a href="/clientes/editar/{{ cliente.id_cliente }}" class="btn-editar">
+                                    ✏️ Editar
+                                </a>
+                                <a href="/clientes/desactivar/{{ cliente.id_cliente }}" class="btn-desactivar">
+                                    🚫 Desactivar
+                                </a>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="sin-registros">
+            <span class="icono-grande">📭</span>
+            <p>No hay clientes registrados</p>
+            <p style="font-size:13px; margin-top:4px;">Haz clic en "Nuevo Cliente" para agregar uno</p>
+        </div>
+        {% endif %}
+
+    </div>
+
+</body>
+</html>

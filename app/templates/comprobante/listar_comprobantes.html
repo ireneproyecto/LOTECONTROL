@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Lista de Comprobantes</title>
+</head>
+<body>
+
+<h1>Lista de Comprobantes</h1>
+
+<table border="1">
+
+    <tr>
+        <th>ID</th>
+        <th>Pago</th>
+        <th>Código</th>
+        <th>Estado</th>
+    </tr>
+
+    {% for comprobante in comprobantes %}
+
+    <tr>
+
+        <td>
+            {{ comprobante.id_comprobante }}
+        </td>
+
+        <td>
+            {{ comprobante.id_pago }}
+        </td>
+
+        <td>
+            {{ comprobante.codigo_comprobante }}
+        </td>
+
+        <td>
+            {{ comprobante.estado_validacion }}
+        </td>
+        
+
+
+
+
+    </tr>
+
+    {% endfor %}
+
+</table>
+
+</body>
+</html>
+

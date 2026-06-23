@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard · LOTECONTROL</title>
+    <style>
+        /* ===== RESET Y BASE ===== */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: linear-gradient(135deg, #e8edf4 0%, #d5dce6 100%);
+            min-height: 100vh;
+            padding: 30px 20px;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+        }
+
+        .container {
+            background: #ffffff;
+            border-radius: 24px;
+            padding: 40px 45px 45px;
+            max-width: 1100px;
+            width: 100%;
+            box-shadow: 0 20px 60px rgba(0, 20, 40, 0.15);
+            position: relative;
+            overflow: hidden;
+            animation: fadeInUp 0.6s ease-out;
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* ===== DECORACIÓN SUPERIOR ===== */
+        .container::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 5px;
+            background: linear-gradient(90deg, #1e3b5c, #4a90d9, #1e3b5c);
+            background-size: 200% 100%;
+            animation: shimmer 3s ease-in-out infinite;
+        }
+
+        @keyframes shimmer {
+            0%, 100% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+        }
+
+        /* ===== ENCABEZADO ===== */
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .header-left .logo {
+            font-size: 36px;
+        }
+
+        .header-left h1 {
+            font-size: 28px;
+            font-weight: 700;
+            color: #0b1a2a;
+        }
+
+        .header-left h1 span {
+            color: #2d6a9f;
+        }
+
+        .header-left .subtitulo {
+            font-size: 14px;
+            color: #6b7f94;
+            margin-top: 2px;
+        }
+
+        .header-right {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .header-right .fecha {
+            font-size: 13px;
+            color: #6b7f94;
+            background: #f2f6fc;
+            padding: 6px 16px;
+            border-radius: 20px;
+            font-weight: 500;
+        }
+
+        .header-right .usuario {
+            font-size: 14px;
+            color: #1a2a3f;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        /* ===== BIENVENIDA ===== */
+        .bienvenida {
+            text-align: center;
+            margin: 15px 0 30px;
+            padding: 20px;
+            background: linear-gradient(135deg, #f0f4f8, #e3eaf2);
+            border-radius: 16px;
+            border: 1px solid #dce3ec;
+        }
+
+        .bienvenida h2 {
+            font-size: 22px;
+            font-weight: 600;
+            color: #0b1a2a;
+        }
+
+        .bienvenida h2 span {
+            color: #2d6a9f;
+        }
+
+        .bienvenida p {
+            font-size: 14px;
+            color: #6b7f94;
+            margin-top: 4px;
+        }
+
+        /* ===== TARJETAS DE ESTADÍSTICAS ===== */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 18px;
+            margin-bottom: 35px;
+        }
+
+        .stat-card {
+            background: #f8fafc;
+            border: 1px solid #eef2f7;
+            border-radius: 14px;
+            padding: 20px 18px;
+            text-align: center;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .stat-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: linear-gradient(90deg, #2d6a9f, #4a90d9);
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 8px 25px rgba(0, 20, 40, 0.10);
+            border-color: #d0d9e5;
+        }
+
+        .stat-card:hover::before {
+            opacity: 1;
+        }
+
+        .stat-card .icono {
+            font-size: 28px;
+            display: block;
+            margin-bottom: 6px;
+        }
+
+        .stat-card .numero {
+            font-size: 28px;
+            font-weight: 700;
+            color: #0b1a2a;
+            display: block;
+        }
+
+        .stat-card .etiqueta {
+            font-size: 13px;
+            color: #6b7f94;
+            font-weight: 500;
+        }
+
+        /* ===== MENÚ DE NAVEGACIÓN ===== */
+        .menu-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+            gap: 14px;
+            margin-top: 10px;
+        }
+
+        .menu-item {
+            background: #f8fafc;
+            border: 2px solid #eef2f7;
+            border-radius: 14px;
+            padding: 18px 12px;
+            text-align: center;
+            text-decoration: none;
+            color: #1a2a3f;
+            transition: all 0.3s ease;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .menu-item:hover {
+            transform: translateY(-4px);
+            border-color: #2d6a9f;
+            box-shadow: 0 8px 25px rgba(45, 106, 159, 0.15);
+            background: #ffffff;
+        }
+
+        .menu-item .icono {
+            font-size: 32px;
+        }
+
+        .menu-item .label {
+            font-size: 13px;
+            font-weight: 600;
+            color: #0b1a2a;
+            letter-spacing: 0.3px;
+        }
+
+        .menu-item .badge {
+            font-size: 10px;
+            font-weight: 500;
+            color: #6b7f94;
+            background: #eef2f7;
+            padding: 2px 10px;
+            border-radius: 12px;
+        }
+
+        .menu-item:hover .badge {
+            background: #e3eaf2;
+        }
+
+        /* ===== BOTÓN SALIR ===== */
+        .menu-item.salir {
+            border-color: #fee9e7;
+        }
+
+        .menu-item.salir:hover {
+            border-color: #d32f2f;
+            background: #fff5f5;
+            box-shadow: 0 8px 25px rgba(211, 47, 47, 0.15);
+        }
+
+        .menu-item.salir .label {
+            color: #b71c1c;
+        }
+
+        /* ===== RESPONSIVE ===== */
+        @media (max-width: 768px) {
+            .container {
+                padding: 25px 20px 30px;
+                border-radius: 18px;
+            }
+
+            .header {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+
+            .header-left h1 {
+                font-size: 24px;
+            }
+
+            .bienvenida h2 {
+                font-size: 18px;
+            }
+
+            .stats-grid {
+                grid-template-columns: repeat(2, 1fr);
+                gap: 12px;
+            }
+
+            .stat-card .numero {
+                font-size: 22px;
+            }
+
+            .menu-grid {
+                grid-template-columns: repeat(3, 1fr);
+                gap: 10px;
+            }
+
+            .menu-item {
+                padding: 14px 10px;
+            }
+
+            .menu-item .icono {
+                font-size: 26px;
+            }
+
+            .menu-item .label {
+                font-size: 11px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .menu-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .header-right {
+                flex-wrap: wrap;
+            }
+        }
+
+        /* ===== SCROLLBAR ===== */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f0f4f8;
+            border-radius: 10px;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #c5d0dd;
+            border-radius: 10px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #a0b4c8;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+
+        <!-- ===== ENCABEZADO ===== -->
+        <div class="header">
+            <div class="header-left">
+                <span class="logo"></span>
+                <div>
+                    <h1>LOTE<span>CONTROL</span></h1>
+                    <div class="subtitulo">Sistema de Gestión de Lotes y Terrenos</div>
+                </div>
+            </div>
+            <div class="header-right">
+                <span class="fecha">{{ fecha_actual }}</span>
+                <span class="usuario"> {{ usuario_actual }}</span>
+            </div>
+        </div>
+
+        <!-- ===== BIENVENIDA ===== -->
+        <div class="bienvenida">
+            <h2>👋 ¡Bienvenido al sistema, <span>{{ usuario_actual }}</span>!</h2>
+            <p>Gestiona tus lotes, clientes, ventas y cobros desde un solo lugar</p>
+        </div>
+
+        
+
+        <!-- ===== MENÚ DE NAVEGACIÓN ===== -->
+        <div class="menu-grid">
+
+            <a href="/urbanizaciones" class="menu-item">
+                <span class="icono"></span>
+                <span class="label">URBANIZACIONES</span>
+                <span class="badge">Gestionar</span>
+            </a>
+
+            <a href="/lotes" class="menu-item">
+                <span class="icono"></span>
+                <span class="label">LOTES</span>
+                <span class="badge">Gestionar</span>
+            </a>
+
+            <a href="/clientes" class="menu-item">
+                <span class="icono"></span>
+                <span class="label">CLIENTES</span>
+                <span class="badge">Gestionar</span>
+            </a>
+
+            <a href="/ventas" class="menu-item">
+                <span class="icono"></span>
+                <span class="label">VENTAS</span>
+                <span class="badge">Gestionar</span>
+            </a>
+
+            <a href="/cobros" class="menu-item">
+                <span class="icono"></span>
+                <span class="label">COBROS</span>
+                <span class="badge">Gestionar</span>
+            </a>
+
+            <a href="/documento" class="menu-item">
+                <span class="icono"></span>
+                <span class="label">DOCUMENTOS</span>
+                <span class="badge">Generar</span>
+            </a>
+
+
+
+        </div>
+
+    </div>
+
+</body>
+</html>

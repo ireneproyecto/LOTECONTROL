@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Lista de Cuotas</title>
+</head>
+<body>
+
+<h1>Lista de Cuotas</h1>
+
+<table border="1">
+
+    <tr>
+        <th>ID</th>
+        <th>Venta</th>
+        <th>Cuota</th>
+        <th>Vencimiento</th>
+        <th>Monto</th>
+        <th>Estado</th>
+    </tr>
+
+    {% for cuota in cuotas %}
+
+    <tr>
+
+        <td>
+            {{ cuota.id_cuota }}
+        </td>
+
+        <td>
+            {{ cuota.id_venta }}
+        </td>
+
+        <td>
+            {{ cuota.numero_cuota }}
+        </td>
+
+        <td>
+            {{ cuota.fecha_vencimiento }}
+        </td>
+
+        <td>
+            {{ cuota.monto }}
+        </td>
+
+        <td>
+            {{ cuota.estado }}
+        </td>
+
+    </tr>
+
+    {% endfor %}
+
+</table>
+
+</body>
+</html>

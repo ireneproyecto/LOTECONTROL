@@ -1,0 +1,459 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Editar Venta · LOTECONTROL</title>
+    <style>
+        /* ===== RESET Y BASE ===== */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: linear-gradient(135deg, #f0f4f8 0%, #dce4ec 100%);
+            min-height: 100vh;
+            padding: 30px 20px;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+        }
+
+        .container {
+            background: #ffffff;
+            border-radius: 20px;
+            padding: 45px 50px 50px;
+            max-width: 720px;
+            width: 100%;
+            box-shadow: 0 20px 60px rgba(0, 20, 40, 0.12);
+            position: relative;
+            overflow: hidden;
+            animation: fadeInUp 0.5s ease-out;
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .container::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 5px;
+            background: linear-gradient(90deg, #1e3b5c, #4a90d9, #1e3b5c);
+            background-size: 200% 100%;
+            animation: shimmer 3s ease-in-out infinite;
+        }
+
+        @keyframes shimmer {
+            0%, 100% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+        }
+
+        /* ===== BOTÓN VOLVER ===== */
+        .btn-volver {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 20px;
+            background: #6b7f94;
+            color: #ffffff;
+            border: none;
+            border-radius: 30px;
+            font-size: 14px;
+            font-weight: 500;
+            font-family: inherit;
+            cursor: pointer;
+            text-decoration: none;
+            transition: all 0.3s ease;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+        }
+
+        .btn-volver:hover {
+            transform: translateY(-2px);
+            background: #4a617a;
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.12);
+        }
+
+        .btn-volver:active {
+            transform: translateY(0);
+        }
+
+        /* ===== ENCABEZADO ===== */
+        .header {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            margin-bottom: 30px;
+            padding-bottom: 18px;
+            border-bottom: 2px solid #eef2f7;
+        }
+
+        .header .icono {
+            font-size: 32px;
+        }
+
+        .header h1 {
+            font-size: 26px;
+            font-weight: 700;
+            color: #0b1a2a;
+        }
+
+        .header h1 span {
+            color: #2d6a9f;
+        }
+
+        .header .subtitulo {
+            font-size: 13px;
+            color: #6b7f94;
+            margin-top: 2px;
+        }
+
+        /* ===== MENSAJE DE ADVERTENCIA ===== */
+        .mensaje-advertencia {
+            background: #fff3cd;
+            border-left: 5px solid #ffc107;
+            padding: 16px 20px;
+            border-radius: 10px;
+            margin-bottom: 25px;
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+        }
+
+        .mensaje-advertencia .icono {
+            font-size: 28px;
+            flex-shrink: 0;
+        }
+
+        .mensaje-advertencia .texto {
+            font-size: 14px;
+            color: #856404;
+        }
+
+        .mensaje-advertencia .texto strong {
+            display: block;
+            font-size: 16px;
+            margin-bottom: 2px;
+        }
+
+        .mensaje-advertencia .texto .detalle {
+            font-size: 13px;
+            opacity: 0.8;
+        }
+
+        /* ===== INFO VENTA ===== */
+        .info-venta {
+            background: #f2f6fc;
+            padding: 14px 20px;
+            border-radius: 12px;
+            border: 1px solid #e2e8f0;
+            margin-bottom: 25px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .info-venta .label {
+            font-size: 13px;
+            font-weight: 600;
+            color: #1f3347;
+        }
+
+        .info-venta .valor {
+            font-size: 18px;
+            font-weight: 700;
+            color: #0b1a2a;
+            background: #ffffff;
+            padding: 4px 18px;
+            border-radius: 8px;
+            border: 1px solid #dce3ec;
+        }
+
+        /* ===== FORMULARIO ===== */
+        .formulario {
+            display: flex;
+            flex-direction: column;
+            gap: 18px;
+        }
+
+        .grid-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+        }
+
+        .campo {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        .campo label {
+            font-size: 12px;
+            font-weight: 600;
+            color: #1f3347;
+            text-transform: uppercase;
+            letter-spacing: 0.6px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .campo label .label-icon {
+            font-size: 14px;
+        }
+
+        .campo label .required {
+            color: #d32f2f;
+            font-size: 14px;
+        }
+
+        .campo input {
+            padding: 11px 15px;
+            border: 2px solid #e2e8f0;
+            border-radius: 10px;
+            font-size: 14.5px;
+            font-family: inherit;
+            color: #1a2a3f;
+            background: #fafbfc;
+            transition: all 0.3s ease;
+            outline: none;
+            width: 100%;
+        }
+
+        .campo input:focus {
+            border-color: #2d6a9f;
+            background: #ffffff;
+            box-shadow: 0 0 0 4px rgba(45, 106, 159, 0.08);
+        }
+
+        .campo input:disabled {
+            background: #f1f3f5;
+            color: #6b7f94;
+            cursor: not-allowed;
+            opacity: 0.7;
+        }
+
+        .campo input::placeholder {
+            color: #a0b4c8;
+            font-size: 13.5px;
+        }
+
+        /* ===== BOTONES ===== */
+        .acciones {
+            display: flex;
+            gap: 14px;
+            margin-top: 12px;
+            padding-top: 20px;
+            border-top: 2px solid #eef2f7;
+            flex-wrap: wrap;
+        }
+
+        .btn-guardar {
+            padding: 13px 34px;
+            background: linear-gradient(135deg, #1e3b5c, #2d6a9f);
+            color: #ffffff;
+            border: none;
+            border-radius: 10px;
+            font-size: 15px;
+            font-weight: 600;
+            font-family: inherit;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            flex: 1;
+            justify-content: center;
+            min-width: 140px;
+        }
+
+        .btn-guardar:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(45, 106, 159, 0.30);
+            background: linear-gradient(135deg, #16304a, #1e3b5c);
+        }
+
+        .btn-guardar:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none !important;
+        }
+
+        /* ===== RESPONSIVE ===== */
+        @media (max-width: 640px) {
+            .container {
+                padding: 30px 20px 30px;
+                border-radius: 14px;
+            }
+
+            .grid-2 {
+                grid-template-columns: 1fr;
+                gap: 14px;
+            }
+
+            .header h1 {
+                font-size: 22px;
+            }
+
+            .acciones {
+                flex-direction: column;
+            }
+
+            .btn-guardar,
+            .btn-volver {
+                width: 100%;
+                padding: 12px 20px;
+                justify-content: center;
+            }
+
+            .info-venta {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 6px;
+            }
+
+            .mensaje-advertencia {
+                flex-direction: column;
+                align-items: center;
+                text-align: center;
+            }
+        }
+
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f0f4f8;
+            border-radius: 10px;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #c5d0dd;
+            border-radius: 10px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #a0b4c8;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+
+        <!-- ===== BOTÓN VOLVER ===== -->
+        <a href="/ventas" class="btn-volver">
+            ⬅ Volver
+        </a>
+
+        <!-- ===== ENCABEZADO ===== -->
+        <div class="header">
+            <span class="icono">✏️</span>
+            <div>
+                <h1>Editar <span>Venta</span></h1>
+                <div class="subtitulo">Actualiza los datos de la venta en el sistema</div>
+            </div>
+        </div>
+
+        <!-- ===== MENSAJE DE ADVERTENCIA ===== -->
+        <!-- ⚠️ Si la venta tiene pagos, mostrar mensaje de advertencia -->
+        {% if venta.tiene_pagos %}
+        <div class="mensaje-advertencia">
+            <span class="icono">⚠️</span>
+            <div class="texto">
+                <strong>No se puede editar esta venta</strong>
+                Esta venta ya tiene pagos registrados.
+                <span class="detalle">
+                    Para mantener la integridad de los datos, no es posible modificar
+                    el precio, la cuota inicial o la cantidad de cuotas.
+                    <br><br>
+                    💡 Si necesitas modificarla, primero anula los pagos asociados.
+                </span>
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- ===== INFO VENTA ===== -->
+        <div class="info-venta">
+            <span class="label">🔢 ID Venta:</span>
+            <span class="valor">#{{ venta.id_venta }}</span>
+        </div>
+
+        <!-- ===== FORMULARIO ===== -->
+        <!-- ⚠️ LOGICA ORIGINAL SIN MODIFICAR -->
+        <form method="POST" class="formulario">
+
+            <!-- FILA: Precio Acordado + Cuota Inicial -->
+            <div class="grid-2">
+                <div class="campo">
+                    <label>
+                        <span class="label-icon">💰</span> Precio Acordado (Bs.)
+                        <span class="required">*</span>
+                    </label>
+                    <input
+                        type="number"
+                        step="0.01"
+                        name="precio_acordado"
+                        value="{{ venta.precio_acordado }}"
+                        {% if venta.tiene_pagos %}disabled{% endif %}
+                        required
+                    >
+                </div>
+                <div class="campo">
+                    <label>
+                        <span class="label-icon">💵</span> Cuota Inicial (Bs.)
+                        <span class="required">*</span>
+                    </label>
+                    <input
+                        type="number"
+                        step="0.01"
+                        name="cuota_inicial"
+                        value="{{ venta.cuota_inicial }}"
+                        {% if venta.tiene_pagos %}disabled{% endif %}
+                        required
+                    >
+                </div>
+            </div>
+
+            <!-- Campo: Cantidad de Cuotas -->
+            <div class="campo">
+                <label>
+                    <span class="label-icon">📊</span> Cantidad de Cuotas
+                    <span class="required">*</span>
+                </label>
+                <input
+                    type="number"
+                    name="cantidad_cuotas"
+                    value="{{ venta.cantidad_cuotas }}"
+                    {% if venta.tiene_pagos %}disabled{% endif %}
+                    required
+                >
+            </div>
+
+            <!-- ===== BOTONES ===== -->
+            <div class="acciones">
+                <button type="submit" class="btn-guardar" {% if venta.tiene_pagos %}disabled{% endif %}>
+                    💾 Guardar Cambios
+                </button>
+            </div>
+
+        </form>
+
+    </div>
+
+</body>
+</html>
