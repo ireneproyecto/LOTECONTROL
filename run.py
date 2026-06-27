@@ -9,6 +9,9 @@ from app.utils.login_manager import login_manager
 from app.controllers.auth_controller import login
 from flask_login import login_required
 from flask import render_template
+from flask import redirect, url_for
+from flask_login import current_user
+
 
 from app.models.cliente_model import Cliente
 from app.controllers.cliente_controller import (
@@ -91,8 +94,11 @@ login_manager.init_app(app)
 
 @app.route("/")
 def inicio():
-    return "LoteControl funcionando correctamente"
-
+    # Si el usuario ya está logueado, va al dashboard
+    if current_user.is_authenticated:
+        return redirect(url_for('dashboard'))
+    # Si no, va al login
+    return redirect(url_for('login_view'))
 
 @app.route("/login", methods=["GET", "POST"])
 def login_view():
@@ -393,17 +399,12 @@ def historial_pagos_view():
 
 
 
-
-
-
-
-
-
-
 @login_manager.user_loader
 def load_user(user_id):
     return Usuario.query.get(int(user_id))
 
 
 if __name__ == "__main__":
-    app.run(debug=True)
+    app.run(host='0.0.0.0', debug=False, port=5000)
+    
+    
